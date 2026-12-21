@@ -1,108 +1,181 @@
 # Quick Cart
 
-Quick Cart is a React app for finding nearby Walmart stores, keeping a grocery
-list, keeping an independent to-do list, and opening product searches while
-shopping. To-do items can be added, edited, and deleted from the **To-do list**
-tab, and are saved in the browser alongside the rest of the app data.
+Quick Cart is a shopping companion for Walmart trips. Find a nearby Walmart,
+build a grocery list, find the aisle for each item, and keep a separate to-do
+list. It is built with React and Vite, and everything is saved in your browser.
 
-## Run locally
+- **Live app:** https://aishwarya27maiya.github.io/QuickCart/
+- **Demo with sample data (no setup):** https://aishwarya27maiya.github.io/QuickCart/?demo
+
+## Features
+
+- Find the nearest Walmart stores by ZIP code or your current location
+  (store data from OpenStreetMap).
+- A grocery list where each item shows its aisle, such as **Aisle B14**.
+- A search button on each item that opens Walmart to look up its aisle.
+- An optional browser helper (userscript) that reads the aisle from Walmart and
+  sends it back to Quick Cart.
+- **Saved aisles:** every aisle note, grouped by store, with edit and remove.
+- **To-do list:** reminders that are separate from the grocery list.
+- **Demo mode:** try the app with sample data without touching your own list.
+
+## How to use Quick Cart
+
+The app has three tabs: **Plan a trip**, **Saved aisles** and **To-do list**.
+
+### 1. Find your Walmart (Plan a trip tab)
+
+1. Press **Use my current location**, or type a 5-digit ZIP code and press
+   **Find store**.
+2. Quick Cart shows up to five nearby Walmart stores, nearest first. The
+   nearest one is selected for you. Pick another one from the list to use it
+   instead.
+3. The selected store card has a **Get directions** link (Google Maps) and an
+   **Open Walmart store finder** link. It also shows the store's ZIP code, so
+   you can pick the same store on Walmart's website.
+
+Location search needs your permission and a secure page (HTTPS, or
+`localhost` while developing). If it is blocked, allow location access for
+the site in your browser and turn on Location Services for the browser in
+your device's privacy settings. ZIP search always works.
+
+### 2. Build your grocery list
+
+The list unlocks once a store is selected.
+
+1. Type an item and press **Add item**.
+2. Tick the items you want for this trip.
+3. Each item shows its aisle on the line under its name. If no aisle is saved
+   for the selected store yet, it says **No aisle yet**.
+4. Use the pencil button to rename an item and the bin button to delete it.
+
+On a laptop, the store finder and the grocery list sit side by side. On
+phones and tablets they stack in one column.
+
+### 3. Find an item's aisle
+
+Ticked items get a yellow search button next to the edit and delete buttons.
+
+1. Press the search button on an item. Quick Cart opens a short "Opening
+   Walmart" page, which then goes to Walmart's search for that item.
+2. **Without the helper:** you just get Walmart's search results. You can
+   look the aisle up yourself. Nothing is sent back to Quick Cart.
+3. **With the helper installed** (see below): on Walmart, sign in, check that
+   Walmart's selected store matches the one in Quick Cart, and start the
+   search when the helper asks. When it finds the aisle, it sends it back.
+   The aisle then shows under that item in your grocery list. The status line
+   at the bottom of the list says what happened.
+
+Whether Walmart opens in a new tab, in the same tab or in the Walmart app
+depends on your browser and device. If Android opens the Walmart app instead,
+go to **Settings > Apps > Walmart > Open by default** and turn off **Open
+supported links**. Labels vary between devices.
+
+### 4. Saved aisles tab
+
+- Every saved aisle note, grouped by store. The same item can have a
+  different aisle at different Walmarts.
+- The number on the tab counts the notes for the store selected now.
+- Each note shows the aisle, plus section and shelf when known. It also has a
+  **Product** link (when one was saved), **Edit** and **Remove**.
+- A new result for the same item at the same store updates its note. It does
+  not add a duplicate.
+- Notes stay saved even if you later rename or delete the grocery item.
+
+### 5. To-do list tab
+
+Add, edit and delete reminders, for example "Return the charging cable". They
+are kept separate from the grocery list.
+
+### Demo mode
+
+Open the app with `?demo` at the end of the address, or press **Try the
+demo** in the header. You get a sample store, grocery list, saved aisles and
+to-dos. Demo changes are kept in that browser tab only (`sessionStorage`), so
+your real list is never read or changed. Use **Reset demo** to start the
+sample again, or **Exit demo** to go back to your own list.
+
+## Where your data is saved
+
+Your grocery list, to-dos, saved aisles and selected store are saved in your
+browser's `localStorage`. They stay on that device and browser, and do not
+sync between your computer and phone. There is no account and no server
+database.
+
+## Optional Walmart aisle helper (userscript)
+
+The helper is a userscript, `public/aisle-finder-helper.user.js` (version
+4.5.1). It runs only on Walmart and on the Quick Cart pages it lists: the live
+site, `localhost` and `127.0.0.1`. It does not read or send passwords,
+cookies or account details. It is best effort: if Walmart changes its pages,
+it may stop finding aisles.
+
+### Install it
+
+1. Install a userscript manager:
+   - **Desktop:** Violentmonkey or Tampermonkey.
+   - **Android:** Violentmonkey, in a browser that supports extensions.
+     Standard Chrome for Android does not.
+   - **iPhone:** the free **Userscripts** extension for Safari. Turn it on
+     for both Walmart and Quick Cart in Safari's extension settings.
+2. Open
+   https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
+   and install it.
+3. Open (or refresh) Quick Cart. Once you tick an item, the status line under
+   the list says whether the helper is connected.
+
+### Add aisles by hand from Walmart
+
+On Walmart pages, the helper shows a small **Aisle Finder helper** panel:
+
+- It fills in the aisle when it can read one from the page. Check it before
+  adding.
+- **Add to my list** sends the item and its aisle (plus section and shelf if
+  filled in) to Quick Cart. Keep Quick Cart open with a store selected. The
+  item is added to your grocery list if it is not there yet, and the aisle is
+  saved for that store. Notes sent before a store is selected wait until you
+  pick one.
+- **Copy all** copies the helper's list as text. **Clear** empties it.
+- **Return to Quick Cart** opens the live Quick Cart site.
+
+Quick Cart ignores helper notes that were queued before the current page was
+opened, so old entries never show up as new results. If you need an old note,
+add it again.
+
+## Run it locally
+
+Requires Node.js (the deploy workflow uses Node 22).
 
 ```sh
 npm install
-npm run dev
+npm run dev       # start the dev server
+npm run build     # production build into dist/
+npm run preview   # serve the production build
+npm run lint      # ESLint
 ```
 
-Store and ZIP lookups use OpenStreetMap Nominatim. The Vite development and
-preview servers proxy `/api/nominatim` requests to Nominatim so browsers can
-make the requests without cross-origin restrictions. The GitHub Pages build
-uses Nominatim's public HTTPS endpoint directly. Its usage policy applies:
-requests are rate-limited, and the public service is intended for limited use,
-not high-volume production traffic.
+Store and ZIP lookups use the OpenStreetMap Nominatim search API. In
+development and preview, Vite forwards `/api/nominatim` requests to Nominatim,
+so the browser has no cross-origin problems. The GitHub Pages build calls
+Nominatim's public HTTPS endpoint directly. Nominatim's usage policy applies:
+requests are rate-limited, and the public service is meant for light use.
 
-Current-location lookup also requires browser location permission and a secure
-context (HTTPS, or localhost during development).
+### Project structure
 
-If current-location lookup is blocked, allow location access for the Quick Cart
-site in your browser and enable Location Services for the browser in your
-device's privacy settings. Localhost is treated as a secure context; ZIP-code
-search remains available if device location cannot be determined.
+- `src/App.jsx`: app state, tabs and saving to storage
+- `src/components/StoreFinder.jsx`: location and ZIP search, nearby stores
+- `src/components/GroceryList.jsx`: the list, aisle tags and the search button
+- `src/useAisleHelper.js`: talks to the userscript helper
+- `src/components/SavedAisles.jsx` and `src/components/TodoList.jsx`: the
+  other two tabs
+- `src/demo.js`: demo mode and its sample data
+- `src/App.css` and `src/index.css`: styles (plain CSS)
+- `public/open-walmart.html`: the "Opening Walmart" handoff page
+- `public/aisle-finder-helper.user.js`: the userscript helper
 
-Store search shows up to five nearby Walmart locations, sorted by distance.
-The nearest is selected by default; choose another result to use that store for
-your grocery list, directions, and aisle searches.
+## Deploy to GitHub Pages
 
-## Publish to GitHub Pages
-
-The workflow in `.github/workflows/deploy-pages.yml` builds the app and deploys
-it whenever a commit is pushed to `main`. In the repository's **Settings >
-Pages**, set the build and deployment source to **GitHub Actions**. The project
-site will then be available at
-`https://aishwarya27maiya.github.io/QuickCart/`.
-
-The app stores grocery lists, to-do items, and aisle notes in browser
-`localStorage`. That data stays on the device and browser where it was entered;
-it does not automatically sync between a computer and phone.
-
-## Optional Walmart aisle helper
-
-The optional userscript helper can pass aisle details it can actually read
-from Walmart product pages back to Quick Cart. Install the helper from
-`https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js` in a
-userscript-compatible browser, then open Quick Cart on that device. For local
-development, the helper also supports `http://localhost:<Vite port>` and
-`http://127.0.0.1:<Vite port>`. It runs only on Walmart and these explicit
-Quick Cart origins.
-
-For the mobile setup, Android users use Violentmonkey in a compatible browser;
-iPhone users use the free Userscripts extension in Safari. Install the helper
-script in the matching userscript manager and allow it to run on both Walmart
-and Quick Cart. On iPhone, enable Userscripts for both sites in Safari's
-extension settings. The storage and aisle-import flow has been confirmed with
-Userscripts on iPhone. Standard Chrome for Android does not support
-userscript-manager extensions such as Violentmonkey, so use a compatible
-browser. Quick Cart works without a userscript manager, but aisle-helper
-features require one.
-
-Select grocery items to show them in the Shopping Guide. Use the search icon
-beside an item to look up that item's aisle. Aisle details remain hidden until
-the helper returns a verified aisle. Quick Cart asks the browser to open a
-Walmart handoff page in a new tab, which then redirects to Walmart search.
-Whether Walmart opens in a separate tab, replaces the current view, or opens
-the Walmart app depends on the browser and device; Quick Cart cannot force a
-particular tab or app behavior. If Android opens the Walmart app instead, go
-to **Settings > Apps > Walmart > Open by default** and turn off **Open
-supported links**, then retry in the browser with Violentmonkey enabled.
-Android settings labels vary by device. The selected search term and request ID
-are passed to Walmart so the helper can continue the aisle search from the
-results page. Sign in, confirm the store, and start the search on Walmart when
-prompted. Return to Quick Cart using the browser's tab switcher or Back
-navigation if it is no longer visible. The helper does not read or send
-passwords, cookies, or account credentials. Aisle details are saved in this
-browser and associated with the selected store and grocery item.
-The helper is best-effort and can stop working if Walmart changes its page.
-
-Saved aisle notes remain in browser storage even if the corresponding
-grocery-list item is later edited or removed. They can be edited or removed
-individually from **Saved aisles**.
-
-When the Walmart helper finds aisle details, Quick Cart saves them
-under the matching store and item, then opens **Saved aisles** so the results
-are visible. **Saved aisles** shows all saved notes grouped into separate store
-sections, so the same item can have different aisle details for each Walmart.
-The saved-item count reflects the Walmart currently selected in **Find store**.
-A new search result updates the saved note for the same item at the same
-store instead of creating a duplicate.
-
-On Walmart, the helper's **Add to my list** button sends each entered item and
-aisle note to Quick Cart. Keep Quick Cart open and select a store; valid entries
-are added to the grocery list if they are not already there, and aisle notes
-are saved under that store in **Saved aisles**. Notes entered before a store is
-selected remain queued until you choose one. **Copy all** remains available for
-copying the helper's full list. The helper confirms the import only after Quick
-Cart accepts the aisle note; its helper-list count is only for **Copy all**.
-
-The helper timestamps queued notes. Quick Cart ignores notes queued before the
-current page session, so stale helper entries cannot appear as results from a
-new search. Update the helper to version 4.5.1 or later for this protection and
-compatibility with the free Userscripts Safari extension; if an older queued
-note is needed, add it again with the updated helper.
+`.github/workflows/deploy-pages.yml` builds the app and deploys it every time
+a commit is pushed to `main`. In the repository's **Settings > Pages**, set
+the source to **GitHub Actions**. The site is then published at
+https://aishwarya27maiya.github.io/QuickCart/.

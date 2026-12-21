@@ -60,11 +60,14 @@ Ticked items get a yellow search button next to the edit and delete buttons.
    Walmart" page, which then goes to Walmart's search for that item.
 2. **Without the helper:** you just get Walmart's search results. You can
    look the aisle up yourself. Nothing is sent back to Quick Cart.
-3. **With the helper installed** (see below): on Walmart, sign in, check that
-   Walmart's selected store matches the one in Quick Cart, and start the
-   search when the helper asks. When it finds the aisle, it sends it back.
-   The aisle then shows under that item in your grocery list. The status line
-   at the bottom of the list says what happened.
+3. **With the helper installed** (see below): the first time you search at a
+   store, the helper asks you to check that Walmart's selected store matches
+   the one in Quick Cart, then press **This is my store — start**. It
+   remembers that store, so later searches start on their own. When it finds
+   the aisle, it sends it back, and the aisle shows under that item in your
+   grocery list. The status line at the bottom of the list says what
+   happened. If you pick a different store in Quick Cart, it asks once more.
+   You only sign in if Walmart itself asks you to.
 
 Whether Walmart opens in a new tab, in the same tab or in the Walmart app
 depends on your browser and device. If Android opens the Walmart app instead,
@@ -105,7 +108,7 @@ database.
 ## Optional Walmart aisle helper (userscript)
 
 The helper is a userscript, `public/aisle-finder-helper.user.js` (version
-4.5.1). It runs only on Walmart and on the Quick Cart pages it lists: the live
+4.6.0). It runs only on Walmart and on the Quick Cart pages it lists: the live
 site, `localhost` and `127.0.0.1`. It does not read or send passwords,
 cookies or account details. It is best effort: if Walmart changes its pages,
 it may stop finding aisles.
@@ -121,8 +124,12 @@ it may stop finding aisles.
 2. Open
    https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
    and install it.
-3. Open (or refresh) Quick Cart. Once you tick an item, the status line under
-   the list says whether the helper is connected.
+3. Open (or refresh) Quick Cart. Under the grocery list, the **Aisle
+   helper** label turns green and says **connected**.
+
+If the helper is not found, the label says **not installed** (in red), and a
+**Get aisle numbers automatically** box appears under the list. It has an
+**Install the aisle helper** button and short install steps.
 
 ### Add aisles by hand from Walmart
 

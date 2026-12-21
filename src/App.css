@@ -2658,7 +2658,113 @@ body {
 
 /* Aisle helper status, under the list */
 .grocery-list .aisle-helper-status {
-  margin-top: 10px;
+  margin-top: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: #5d586d;
+}
+
+/* Pill that says whether the helper is installed: grey / green / coral */
+.helper-pill {
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid #29243f;
+  border-radius: 999px;
+  background: #f3f1ea;
+  color: #29243f;
+  font-weight: 750;
+}
+
+.helper-pill .helper-status-dot {
+  width: 10px;
+  height: 10px;
+  flex-basis: 10px;
+  margin-top: 0;
+  background: #a39e8a;
+}
+
+.helper-pill-on {
+  background: #dcf7e8;
+}
+
+.helper-pill-on .helper-status-dot {
+  background: #2f9a5f;
+  box-shadow: 0 0 0 3px rgba(47, 154, 95, 0.2);
+}
+
+.helper-pill-off {
+  background: #ffe6de;
+}
+
+.helper-pill-off .helper-status-dot {
+  background: #e0503f;
+  box-shadow: 0 0 0 3px rgba(224, 80, 63, 0.2);
+}
+
+/* "Get aisle numbers automatically" box, shown when the helper is missing */
+.helper-install {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1.5px solid #29243f;
+  border-radius: 14px;
+  background: #f3fffb;
+  color: #4d485e;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.helper-install p {
+  margin: 0 0 12px;
+}
+
+.helper-install .helper-install-title {
+  margin-bottom: 4px;
+  color: #29243f;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.helper-install-button {
+  padding: 9px 16px;
+  display: inline-block;
+  border: 1.5px solid #29243f;
+  border-radius: 10px;
+  background: #8062d9;
+  color: #fff;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 2px 3px 0 #29243f;
+}
+
+.helper-install-button:hover {
+  background: #6948c6;
+}
+
+.helper-install-steps {
+  margin-top: 12px;
+}
+
+.helper-install-steps summary {
+  color: #6948c6;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.helper-install-steps ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.helper-install-steps ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.helper-install-steps li {
+  margin-bottom: 4px;
 }
 
 /* Item name with its aisle on the line below */

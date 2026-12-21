@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aisle Finder - Walmart aisle helper
 // @namespace    aislefinder.local
-// @version      4.5.1
+// @version      4.6.0
 // @description  Saves Walmart aisle notes to your local Quick Cart.
 // @downloadURL  https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
 // @updateURL    https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
@@ -24,6 +24,8 @@ const CHANNEL = "cartpath-browser-v3";
 const JOB_KEY = "cartpath.job";
 const REPORT_KEY = "cartpath.report";
 const MANUAL_KEY = "cartpath.manual-aisles";
+// Store the user already confirmed on Walmart; later searches for it start on their own
+const STORE_KEY = "cartpath.confirmed-store";
 const QUICK_CART_URL = "https://aishwarya27maiya.github.io/QuickCart/";
 const userscriptGM = () =>
   typeof GM !== "undefined" ? GM : globalThis["GM"];
@@ -357,7 +359,7 @@ return (function () {
   const title = document.createElement('strong'); title.textContent = 'Find my Walmart aisles';
   const description = document.createElement('p');
   const action = document.createElement('button');
-  action.textContent = 'I’m signed in at this store — start';
+  action.textContent = 'This is my store — start';
   Object.assign(action.style, { padding: '10px', border: '0', borderRadius: '8px', background: '#17603f', color: '#fff', cursor: 'pointer' });
   const returnButton = document.createElement('button');
   returnButton.type = 'button';
@@ -389,11 +391,11 @@ return (function () {
   };
   let startedAt = Date.now(), openedLocation = false, paused = false;
   action.onclick = async () => {
-    if (job.stage === 'confirm') { await navigateSearch(); return; }
+    if (job.stage === 'confirm') { await setValue(STORE_KEY, job.store.id); await navigateSearch(); return; }
     paused = false; startedAt = Date.now(); action.hidden = true;
   };
   if (job.stage === 'confirm') {
-    description.textContent = 'Sign in on Walmart and select ' + job.store.name + ', ' + (job.store.address || '') + '. This search uses Walmart’s selected store. Confirm it matches before starting.';
+    description.textContent = 'Check that Walmart’s selected store is ' + job.store.name + ', ' + (job.store.address || '') + ' (sign in if Walmart asks). You only confirm this once per store; later searches start on their own.';
   } else action.hidden = true;
   let checking = false;
   const timer = setInterval(async () => {
@@ -502,10 +504,12 @@ return (function () {
     if (!input || !/^[a-f0-9-]{36}$/.test(input.requestId) || !Array.isArray(input.items) || !input.items.length || input.items.length > 30) return;
     if (!input.store?.id || input.items.some((item) => !Number.isInteger(item.id) || typeof item.name !== 'string' || item.name.length > 120)) return;
     pendingId = input.requestId;
-    const job = { ...input, index: 0, results: [], stage: 'confirm', expiresAt: Date.now() + 30 * 60 * 1000 };
+    // Skip the confirm step when this store was confirmed before
+    const knownStore = (await getValue(STORE_KEY, null)) === input.store.id;
+    const job = { ...input, index: 0, results: [], stage: knownStore ? 'search' : 'confirm', expiresAt: Date.now() + 30 * 60 * 1000 };
     await deleteValue(REPORT_KEY);
     await setValue(JOB_KEY, job);
-    await setValue(REPORT_KEY, { requestId: pendingId, status: 'progress', message: 'In the Walmart tab, sign in and confirm the store, then start the search.' });
+    await setValue(REPORT_KEY, { requestId: pendingId, status: 'progress', message: knownStore ? 'Searching Walmart for the aisle. Keep the Walmart tab open until it finishes.' : 'In the Walmart tab, check the store and press start. You only do this once per store.' });
     await forward();
   });
 

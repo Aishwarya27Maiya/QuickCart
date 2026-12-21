@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import useAisleHelper from '../useAisleHelper'
 
+// The userscript that reads aisles on Walmart (see public/ and the README)
+const HELPER_URL =
+  'https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js'
+
 function GroceryList({
   store,
   items,
@@ -18,7 +22,8 @@ function GroceryList({
   const [editingName, setEditingName] = useState('')
   const selectedCount = items.filter((item) => item.selected).length
   // Aisle search (was the "Your shopping guide" card)
-  const { helperReady, helperMessage, searchItem } = useAisleHelper({
+  const { helperReady, helperMissing, helperMessage, searchItem } =
+    useAisleHelper({
     store,
     items,
     onAisleDetailsFound,
@@ -260,15 +265,72 @@ function GroceryList({
               : 'Tick the items you want to find in the aisles'}
           </div>
 
-          {selectedCount > 0 && (
-            <div className="aisle-helper-status" role="status">
-              <span
-                className={`helper-status-dot${helperReady ? ' helper-connected' : ''}`}
-              />
-              {helperMessage ||
-                (helperReady
-                  ? 'Aisle helper connected. Press the search icon on an item to find its aisle.'
-                  : 'Checking for the Quick Cart browser helper…')}
+          {/* Aisle helper: is it installed? */}
+          <div className="aisle-helper-status" role="status">
+            <span
+              className={`helper-pill${
+                helperReady
+                  ? ' helper-pill-on'
+                  : helperMissing
+                    ? ' helper-pill-off'
+                    : ''
+              }`}
+            >
+              <span className="helper-status-dot" aria-hidden="true" />
+              Aisle helper:{' '}
+              {helperReady
+                ? 'connected'
+                : helperMissing
+                  ? 'not installed'
+                  : 'checking…'}
+            </span>
+            {helperMessage && <span>{helperMessage}</span>}
+            {helperReady && !helperMessage && (
+              <span>Press the search icon on a ticked item to bring its aisle back here.</span>
+            )}
+          </div>
+
+          {helperMissing && (
+            <div className="helper-install">
+              <p className="helper-install-title">Get aisle numbers automatically</p>
+              <p>
+                Without the helper, the search icon only opens Walmart. With
+                the free helper installed, it reads the aisle on Walmart and
+                sends it back to this list for you.
+              </p>
+              <a
+                className="helper-install-button"
+                href={HELPER_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Install the aisle helper
+              </a>
+              <details className="helper-install-steps">
+                <summary>How to install (about 2 minutes)</summary>
+                <ol>
+                  <li>
+                    Add a userscript manager to your browser:
+                    <ul>
+                      <li>
+                        <strong>Computer:</strong> Tampermonkey or
+                        Violentmonkey (Chrome, Edge, Firefox).
+                      </li>
+                      <li>
+                        <strong>iPhone:</strong> the free Userscripts app for
+                        Safari. Turn it on for Walmart and Quick Cart in
+                        Safari’s extension settings.
+                      </li>
+                      <li>
+                        <strong>Android:</strong> Violentmonkey, in a browser
+                        that supports extensions.
+                      </li>
+                    </ul>
+                  </li>
+                  <li>Press <strong>Install the aisle helper</strong> above, then Install.</li>
+                  <li>Come back and refresh this page. The status turns green.</li>
+                </ol>
+              </details>
             </div>
           )}
         </>

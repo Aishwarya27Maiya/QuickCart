@@ -36,6 +36,8 @@ export default function useAisleHelper({
 }) {
   const [helperReady, setHelperReady] = useState(false)
   const [helperMessage, setHelperMessage] = useState('')
+  // true once we have stopped waiting and the userscript never answered
+  const [helperMissing, setHelperMissing] = useState(false)
   const activeRequestId = useRef(null)
   const activeItems = useRef([])
   const manualQueueAcceptAfter = useRef(null)
@@ -147,6 +149,7 @@ export default function useAisleHelper({
 
       if (event.data.type === 'ready' && event.data.requestId === pingId) {
         setHelperReady(true)
+        setHelperMissing(false)
         setHelperMessage('')
         window.clearInterval(retryTimer)
         return
@@ -270,9 +273,7 @@ export default function useAisleHelper({
       )
       if (attempts >= 10) {
         window.clearInterval(retryTimer)
-        setHelperMessage(
-          'Aisle helper not detected. Install or enable the Quick Cart userscript in your browser, then refresh.',
-        )
+        setHelperMissing(true)
       }
     }
 
@@ -318,7 +319,7 @@ export default function useAisleHelper({
         )
         if (walmartTab) walmartTab.opener = null
         setHelperMessage(
-          'Opening Walmart search. Your browser may use another tab or replace the current view. The aisle helper is not connected, so aisle details will not return automatically.',
+          'Opened Walmart search. The aisle helper is not installed, so the aisle will not come back here. Install it below to get aisles automatically.',
         )
         return
       }
@@ -365,5 +366,5 @@ export default function useAisleHelper({
     }
   }
 
-  return { helperReady, helperMessage, searchItem }
+  return { helperReady, helperMissing, helperMessage, searchItem }
 }

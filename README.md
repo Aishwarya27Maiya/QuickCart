@@ -121,8 +121,12 @@ it may stop finding aisles.
 2. Open
    https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
    and install it.
-3. Open (or refresh) Quick Cart. Once you tick an item, the status line under
-   the list says whether the helper is connected.
+3. Open (or refresh) Quick Cart. Under the grocery list, the **Aisle
+   helper** label turns green and says **connected**.
+
+If the helper is not found, the label says **not installed** (in red), and a
+**Get aisle numbers automatically** box appears under the list. It has an
+**Install the aisle helper** button and short install steps.
 
 ### Add aisles by hand from Walmart
 

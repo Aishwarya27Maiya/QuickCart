@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aisle Finder - Walmart aisle helper
 // @namespace    aislefinder.local
-// @version      4.7.0
+// @version      4.8.0
 // @description  Saves Walmart aisle notes to your local Quick Cart.
 // @downloadURL  https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
 // @updateURL    https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
@@ -18,6 +18,8 @@
 // @grant        GM.setValue
 // @grant        GM.getValue
 // @grant        GM.deleteValue
+// @grant        window.close
+// @grant        window.focus
 // ==/UserScript==
 (() => { "use strict";
 const CHANNEL = "cartpath-browser-v3";
@@ -27,6 +29,16 @@ const MANUAL_KEY = "cartpath.manual-aisles";
 // Store the user already confirmed on Walmart; later searches for it start on their own
 const STORE_KEY = "cartpath.confirmed-store";
 const QUICK_CART_URL = "https://aishwarya27maiya.github.io/QuickCart/";
+// "Return to Quick Cart": go back to the Quick Cart tab that opened Walmart.
+// Closing this Walmart tab makes the browser show that tab again. If the
+// browser will not let us close it (for example a tab you opened yourself),
+// open Quick Cart here instead.
+const returnToQuickCart = () => {
+  if (!window.opener) { location.href = QUICK_CART_URL; return; }
+  try { window.opener.focus(); } catch { /* some browsers block this */ }
+  window.close();
+  setTimeout(() => { location.href = QUICK_CART_URL; }, 400);
+};
 const userscriptGM = () =>
   typeof GM !== "undefined" ? GM : globalThis["GM"];
 const storageErrorMessage = (error) =>
@@ -124,7 +136,7 @@ return (function () {
   var countLine = document.getElementById("af-count");
   var statusLine = document.getElementById("af-status");
   document.getElementById("af-return").addEventListener("click", function () {
-    location.href = QUICK_CART_URL;
+    returnToQuickCart();
   });
 
   function findAisleText() {
@@ -367,7 +379,7 @@ return (function () {
   returnButton.textContent = 'Return to Quick Cart';
   Object.assign(returnButton.style, { display: 'block', marginTop: '10px', padding: '10px', border: '1px solid #17603f', borderRadius: '8px', background: '#fff', color: '#17603f', cursor: 'pointer' });
   returnButton.hidden = true;
-  returnButton.onclick = () => { location.href = QUICK_CART_URL; };
+  returnButton.onclick = returnToQuickCart;
   panel.append(title, description, action, returnButton); document.body.append(panel);
   const report = (status, message) => setValue(REPORT_KEY, { requestId, status, message, results: status === 'done' ? job.results : undefined });
   const persist = () => setValue(JOB_KEY, job);

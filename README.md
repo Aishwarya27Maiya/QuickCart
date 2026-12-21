@@ -110,7 +110,7 @@ database.
 ## Optional Walmart aisle helper (userscript)
 
 The helper is a userscript, `public/aisle-finder-helper.user.js` (version
-4.7.0). It runs only on Walmart and on the Quick Cart pages it lists: the live
+4.8.0). It runs only on Walmart and on the Quick Cart pages it lists: the live
 site, `localhost` and `127.0.0.1`. It does not read or send passwords,
 cookies or account details. It is best effort: if Walmart changes its pages,
 it may stop finding aisles.
@@ -145,7 +145,9 @@ On Walmart pages, the helper shows a small **Aisle Finder helper** panel:
   saved for that store. Notes sent before a store is selected wait until you
   pick one.
 - **Copy all** copies the helper's list as text. **Clear** empties it.
-- **Return to Quick Cart** opens the live Quick Cart site.
+- **Return to Quick Cart** closes the Walmart tab and takes you back to the
+  Quick Cart tab that opened it. If Walmart was not opened from Quick Cart,
+  it opens the live Quick Cart site instead.
 
 Quick Cart ignores helper notes that were queued before the current page was
 opened, so old entries never show up as new results. If you need an old note,

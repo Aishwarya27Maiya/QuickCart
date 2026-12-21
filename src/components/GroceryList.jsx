@@ -94,7 +94,7 @@ function GroceryList({
       </div>
 
       <p className="grocery-description">
-        Add what you need, tick the items for this trip, then press the search icon to find each aisle.
+        Add what you need, tick the items to look up, then press the search icon to find each aisle.
       </p>
 
       {store ? (

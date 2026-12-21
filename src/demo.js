@@ -101,7 +101,7 @@ export function buildDemoState(now = new Date()) {
   const store = demoStores[0]
   const searchId = 'demo-search'
   const items = groceries.map(([name, selected], id) => ({ id, name, selected }))
-  // Aisles are already saved for the items ticked for this trip
+  // Aisles are already saved for the ticked items
   const aisleDetails = groceries.flatMap(
     ([itemName, selected, aisle, section, shelf], itemId) =>
       selected

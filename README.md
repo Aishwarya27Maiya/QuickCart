@@ -1,6 +1,6 @@
 # Quick Cart
 
-Quick Cart is a shopping companion for Walmart trips. Find a nearby Walmart,
+Quick Cart is a shopping companion for Walmart runs. Find a nearby Walmart,
 build a grocery list, find the aisle for each item, and keep a separate to-do
 list. It is built with React and Vite, and everything is saved in your browser.
 
@@ -21,9 +21,9 @@ list. It is built with React and Vite, and everything is saved in your browser.
 
 ## How to use Quick Cart
 
-The app has three tabs: **Plan a trip**, **Saved aisles** and **To-do list**.
+The app has three tabs: **Store & list**, **Saved aisles** and **To-do list**.
 
-### 1. Find your Walmart (Plan a trip tab)
+### 1. Find your Walmart (Store & list tab)
 
 1. Press **Use my current location**, or type a 5-digit ZIP code and press
    **Find store**.
@@ -44,7 +44,7 @@ your device's privacy settings. ZIP search always works.
 The list unlocks once a store is selected.
 
 1. Type an item and press **Add item**.
-2. Tick the items you want for this trip.
+2. Tick the items you need.
 3. Each item shows its aisle on the line under its name. If no aisle is saved
    for the selected store yet, it says **No aisle yet**.
 4. Use the pencil button to rename an item and the bin button to delete it.

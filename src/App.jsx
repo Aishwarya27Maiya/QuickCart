@@ -431,7 +431,7 @@ function App() {
             aria-controls="plan-panel"
             onClick={() => setActiveTab('plan')}
           >
-            Plan a trip
+            Store &amp; list
           </button>
           <button
             id="saved-aisles-tab"

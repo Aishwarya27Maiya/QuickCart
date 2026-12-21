@@ -125,7 +125,7 @@ export default function useAisleHelper({
               validEntries.length === 1 ? 'item' : 'items'
             } and saved their aisle ${
               validEntries.length === 1 ? 'note' : 'notes'
-            }. Check the Plan a trip and Saved aisles tabs.`,
+            }. Check the Store & list and Saved aisles tabs.`,
           )
         } else if (freshEntries.length) {
           setHelperMessage(

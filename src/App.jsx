@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import AisleSearch from './components/AisleSearch'
 import GroceryList from './components/GroceryList'
 import SavedAisles from './components/SavedAisles'
 import StoreFinder from './components/StoreFinder'
@@ -488,16 +487,11 @@ function App() {
             onToggleItem={handleToggleItem}
             onDeleteItem={handleDeleteItem}
             onUpdateItem={handleUpdateItem}
-          />
-
-          <AisleSearch
-            store={selectedStore}
-            items={items}
-            aisleDetails={aisleDetails}
             onAisleDetailsFound={handleAisleDetailsFound}
             onManualAisleDetails={handleManualAisleDetails}
             onSearchStarted={handleAisleSearchStarted}
           />
+
         </div>
         <div
           id="saved-aisles-panel"

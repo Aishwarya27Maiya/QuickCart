@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import useAisleHelper from '../useAisleHelper'
 
 function GroceryList({
   store,
@@ -8,13 +9,24 @@ function GroceryList({
   onToggleItem,
   onDeleteItem,
   onUpdateItem,
+  onAisleDetailsFound,
+  onManualAisleDetails,
+  onSearchStarted,
 }) {
   const [itemName, setItemName] = useState('')
   const [editingItemId, setEditingItemId] = useState(null)
   const [editingName, setEditingName] = useState('')
   const selectedCount = items.filter((item) => item.selected).length
+  // Aisle search (was the "Your shopping guide" card)
+  const { helperReady, helperMessage, searchItem } = useAisleHelper({
+    store,
+    items,
+    onAisleDetailsFound,
+    onManualAisleDetails,
+    onSearchStarted,
+  })
 
-  // Saved aisles for this store, looked up by item name (same match as AisleSearch)
+  // Saved aisles for this store, looked up by item name (matched by item name)
   const aisleByName = new Map(
     aisleDetails
       .filter((detail) => detail.storeId === store?.id && detail.aisle.trim())
@@ -82,7 +94,7 @@ function GroceryList({
       </div>
 
       <p className="grocery-description">
-        Add what you need, then choose the items to look up in your store.
+        Add what you need, tick the items for this trip, then press the search icon to find each aisle.
       </p>
 
       {store ? (
@@ -108,7 +120,7 @@ function GroceryList({
 
           <div className="grocery-list-caption">
             <span>SELECT ITEM</span>
-            <span>EDIT OR REMOVE</span>
+            <span>FIND AISLE, EDIT OR REMOVE</span>
           </div>
 
           {items.length ? (
@@ -162,7 +174,8 @@ function GroceryList({
                     ) : (
                       <span className="grocery-item-name">
                         {item.name}
-                        {aisleByName.has(item.name.trim().toLowerCase()) && (
+                        {item.selected &&
+                          aisleByName.has(item.name.trim().toLowerCase()) && (
                           <span className="grocery-aisle-tag">
                             Aisle {aisleByName.get(item.name.trim().toLowerCase())}
                           </span>
@@ -172,6 +185,25 @@ function GroceryList({
                   </div>
                   {editingItemId !== item.id && (
                     <div className="grocery-item-actions grocery-item-buttons">
+                      {item.selected && (
+                        <button
+                          className="icon-button search-item"
+                          type="button"
+                          onClick={() => searchItem(item)}
+                          aria-label={`Find the aisle for ${item.name} on Walmart`}
+                          title="Find aisle"
+                        >
+                          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path
+                              d="m13.5 13.5 4 4m-2.2-9a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      )}
                       <button
                         className="icon-button edit-item"
                         type="button"
@@ -223,8 +255,20 @@ function GroceryList({
               ? `${selectedCount} ${
                   selectedCount === 1 ? 'item' : 'items'
                 } selected for aisle search`
-              : 'Select the items you want to find in the aisles'}
+              : 'Tick the items you want to find in the aisles'}
           </div>
+
+          {selectedCount > 0 && (
+            <div className="aisle-helper-status" role="status">
+              <span
+                className={`helper-status-dot${helperReady ? ' helper-connected' : ''}`}
+              />
+              {helperMessage ||
+                (helperReady
+                  ? 'Aisle helper connected. Press the search icon on an item to find its aisle.'
+                  : 'Checking for the Quick Cart browser helper…')}
+            </div>
+          )}
         </>
       ) : (
         <div className="grocery-lock-note" id="grocery-list-lock-note">

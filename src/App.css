@@ -2644,6 +2644,23 @@ body {
   color: #c2382f;
 }
 
+/* Search button: opens Walmart to find the item's aisle (ticked items only) */
+.icon-button.search-item {
+  border-color: #29243f;
+  background: #ffd84d;
+  color: #29243f;
+  box-shadow: 1px 2px 0 #29243f;
+}
+
+.icon-button.search-item:hover {
+  background: #ffcb1f;
+}
+
+/* Aisle helper status, under the list */
+.grocery-list .aisle-helper-status {
+  margin-top: 10px;
+}
+
 /* "Aisle A12" tag next to items that have a saved aisle */
 .grocery-aisle-tag {
   margin-left: 8px;
@@ -2741,16 +2758,13 @@ body {
   .plan-layout {
     margin-top: 28px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "finder list"
-      "guide  list";
+    grid-template-areas: "finder list";
     gap: 28px;
     align-items: start;
   }
 
   .plan-layout > .store-finder,
-  .plan-layout > .grocery-list,
-  .plan-layout > .aisle-search {
+  .plan-layout > .grocery-list {
     width: 100%;
     margin-top: 0;
     padding: 30px;
@@ -2762,10 +2776,6 @@ body {
 
   .plan-layout > .grocery-list {
     grid-area: list;
-  }
-
-  .plan-layout > .aisle-search {
-    grid-area: guide;
   }
 
   /* Saved aisles and to-dos are single cards: let them use more width */

@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 
+/*
+  Talks to the Quick Cart userscript (the "aisle helper") that runs on
+  Walmart product pages. Used by the grocery list: searchItem(item) opens
+  Walmart for that item, and found aisles come back through
+  onAisleDetailsFound. Moved here from the old "Your shopping guide" card.
+*/
+
 const USERSCRIPT_CHANNEL = 'cartpath-browser-v3'
 const AISLE_PATTERN = /^[A-Z]{1,3}-?\d{1,3}[A-Z]?$/
 
@@ -20,15 +27,13 @@ function createRequestId() {
   return globalThis.crypto.randomUUID()
 }
 
-function AisleSearch({
+export default function useAisleHelper({
   store,
   items,
-  aisleDetails,
   onAisleDetailsFound,
   onManualAisleDetails,
   onSearchStarted,
 }) {
-  const [collectedIds, setCollectedIds] = useState(() => new Set())
   const [helperReady, setHelperReady] = useState(false)
   const [helperMessage, setHelperMessage] = useState('')
   const activeRequestId = useRef(null)
@@ -37,8 +42,6 @@ function AisleSearch({
   const activeStoreId = useRef(null)
   const currentStoreId = useRef(store?.id)
   const currentItems = useRef(items)
-  const selectedItems = items.filter((item) => item.selected)
-  const results = selectedItems.length ? selectedItems : null
 
   useEffect(() => {
     currentStoreId.current = store?.id
@@ -304,7 +307,7 @@ function AisleSearch({
     store?.name,
   ])
 
-  function handleSearch(item) {
+  function searchItem(item) {
     if (!store || !item) return
     try {
       const searchTerm = `"${item.name.replaceAll('"', '')}"`
@@ -362,180 +365,5 @@ function AisleSearch({
     }
   }
 
-  function handleToggleCollected(itemId) {
-    setCollectedIds((currentIds) => {
-      const nextIds = new Set(currentIds)
-      if (nextIds.has(itemId)) {
-        nextIds.delete(itemId)
-      } else {
-        nextIds.add(itemId)
-      }
-      return nextIds
-    })
-  }
-
-  return (
-    <section
-      className="aisle-search"
-      aria-labelledby="aisle-search-title"
-      aria-describedby={!store ? 'aisle-search-lock-note' : undefined}
-    >
-      <div className="aisle-heading">
-        <span className="aisle-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M4.5 20V8.5l3-4 3 4V20m0-8h9V20m-9 0h9m-9-5h9"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M6.5 11h2m-2 3h2m-2 3h2m11-5h-2m2 3h-2"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </svg>
-        </span>
-        <div>
-          <p className="card-kicker">IN-STORE GUIDE</p>
-          <h2 id="aisle-search-title">Your shopping guide</h2>
-        </div>
-      </div>
-
-      <p className="aisle-description">
-        Find where your selected items are located and check them off as you
-        shop.
-      </p>
-
-      {store ? (
-        <>
-          <div className="aisle-store">
-            <span className="aisle-store-label">SELECTED STORE</span>
-            <strong>{store.name}</strong>
-            <span>{store.address}</span>
-          </div>
-
-          <div className="aisle-search-action">
-            <p>
-              {selectedItems.length
-                ? 'Select an item’s search icon to look up its aisle.'
-                : 'Choose items from your grocery list to search'}
-            </p>
-          </div>
-          <div className="aisle-helper-status" role="status">
-            <span
-              className={`helper-status-dot${helperReady ? ' helper-connected' : ''}`}
-            />
-            {!selectedItems.length
-              ? 'Choose items from your grocery list to search.'
-              : helperMessage ||
-                (helperReady
-                  ? 'Aisle helper connected. Search items individually when ready.'
-                  : 'Checking for the Quick Cart browser helper…')}
-          </div>
-
-          {results && (
-            <div className="aisle-results">
-              {results.length ? (
-                <ul className="aisle-results-list">
-                  {results.map((item) => {
-                    const collected = collectedIds.has(item.id)
-                    const savedAisle = aisleDetails.find(
-                      (detail) =>
-                        detail.storeId === store.id &&
-                        detail.itemName.trim().toLowerCase() ===
-                          item.name.trim().toLowerCase(),
-                    )
-
-                    return (
-                      <li
-                        className={`aisle-result-card${collected ? ' item-collected' : ''}`}
-                        key={item.id}
-                      >
-                        <div className="aisle-result-item">
-                          <span className="aisle-item-name">{item.name}</span>
-                          <div className="aisle-result-controls">
-                            <button
-                              className="product-search-link"
-                              type="button"
-                              onClick={() => handleSearch(item)}
-                              aria-label={`Search Walmart for aisle of ${item.name}`}
-                              title={`Search Walmart for ${item.name}`}
-                            >
-                              <svg
-                                viewBox="0 0 20 20"
-                                fill="none"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  d="m13.5 13.5 4 4m-2.2-9a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"
-                                  stroke="currentColor"
-                                  strokeWidth="1.7"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            </button>
-                            {savedAisle && (
-                              <span className="saved-aisle-chip">
-                                Aisle {savedAisle.aisle}
-                              </span>
-                            )}
-                            <label className="collected-checkbox">
-                              <input
-                                type="checkbox"
-                                checked={collected}
-                                onChange={() => handleToggleCollected(item.id)}
-                                aria-label={`Mark ${item.name} as collected`}
-                              />
-                              <span
-                                className="checkbox-visual"
-                                aria-hidden="true"
-                              />
-                            </label>
-                          </div>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p className="aisle-empty-results">
-                  No items remain in this search. Select items in your grocery
-                  list and search again.
-                </p>
-              )}
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="grocery-lock-note" id="aisle-search-lock-note">
-          <span className="lock-symbol" aria-hidden="true">
-            <svg viewBox="0 0 20 20" fill="none">
-              <rect
-                x="4.5"
-                y="8.5"
-                width="11"
-                height="8"
-                rx="1.5"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-              <path
-                d="M7 8.5V6a3 3 0 0 1 6 0v2.5"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          Find a Walmart above to begin your aisle search.
-        </div>
-      )}
-    </section>
-  )
+  return { helperReady, helperMessage, searchItem }
 }
-
-export default AisleSearch

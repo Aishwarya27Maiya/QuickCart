@@ -133,6 +133,40 @@ If the helper is not found, the label says **not installed** (in red), and a
 **Get aisle numbers automatically** box appears under the list. It has an
 **Install the aisle helper** button and short install steps.
 
+### Update it
+
+Your userscript manager checks for new versions on its own from time to time.
+To update right away, open the install link above again and press **Update**
+(or **Reinstall**). The version number is shown in your userscript manager.
+Refresh Quick Cart afterwards.
+
+### What you see during a search
+
+When you press an item's search button with the helper connected, Walmart
+opens with a **Find my Walmart aisles** panel in the bottom-right corner:
+
+- **This is my store — start:** shown the first time for a store. Check that
+  Walmart's selected store is the same one, then press it.
+- **Searching 1 of 1: <item>:** the helper is working. It waits about four
+  seconds on Walmart's search results so they are sorted for your store, then
+  opens the best-matching product and reads its aisle.
+- **Walmart needs your attention:** Walmart asked you to sign in or prove you
+  are not a robot. Do that yourself, then press **Continue after signing in
+  or verification**.
+- **Finished — return to Quick Cart:** the search is over. Press **Return to
+  Quick Cart**. The Walmart tab closes and you are back in the Quick Cart tab
+  you started from.
+
+Keep the Quick Cart tab you started from open until the search finishes: the
+result goes back to that tab. "Finished" means the search ended, not that an
+aisle was found. Check the status line under your grocery list:
+
+- **Saved aisle details for 1 item:** the aisle now shows under the item.
+- **Walmart did not display a readable aisle for these items:** Walmart's
+  product page had no aisle for your store, for example because the product
+  is sold online only. Search Walmart yourself and use the helper panel to
+  add the aisle by hand (below), or try a more specific item name.
+
 ### Add aisles by hand from Walmart
 
 On Walmart pages, the helper shows a small **Aisle Finder helper** panel:
@@ -147,7 +181,8 @@ On Walmart pages, the helper shows a small **Aisle Finder helper** panel:
 - **Copy all** copies the helper's list as text. **Clear** empties it.
 - **Return to Quick Cart** closes the Walmart tab and takes you back to the
   Quick Cart tab that opened it. If Walmart was not opened from Quick Cart,
-  it opens the live Quick Cart site instead.
+  or the browser will not let the helper close the tab, it opens the live
+  Quick Cart site instead.
 
 Quick Cart ignores helper notes that were queued before the current page was
 opened, so old entries never show up as new results. If you need an old note,

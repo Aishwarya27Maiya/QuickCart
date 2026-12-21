@@ -4,9 +4,20 @@ import GroceryList from './components/GroceryList'
 import SavedAisles from './components/SavedAisles'
 import StoreFinder from './components/StoreFinder'
 import TodoList from './components/TodoList'
+import {
+  DEMO_STORAGE_KEY,
+  appStorage,
+  buildDemoState,
+  demoStores,
+  demoUrl,
+  exitDemo,
+  isDemo,
+  resetDemo,
+} from './demo'
 import './App.css'
 
-const APP_STORAGE_KEY = 'quick-cart.state.v1'
+// The demo keeps its own copy, so your real list is never touched (see demo.js)
+const APP_STORAGE_KEY = isDemo ? DEMO_STORAGE_KEY : 'quick-cart.state.v1'
 
 function mergeAisleDetails(currentDetails, incomingDetails) {
   const nextDetails = [...currentDetails]
@@ -32,8 +43,9 @@ function mergeAisleDetails(currentDetails, incomingDetails) {
 
 function loadAppState() {
   try {
-    const savedState = window.localStorage.getItem(APP_STORAGE_KEY)
+    const savedState = appStorage().getItem(APP_STORAGE_KEY)
     if (!savedState) {
+      if (isDemo) return buildDemoState()
       return {
         selectedStore: null,
         items: [],
@@ -145,7 +157,7 @@ function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(
+      appStorage().setItem(
         APP_STORAGE_KEY,
         JSON.stringify({
           selectedStore,
@@ -341,6 +353,28 @@ function App() {
 
   return (
     <main className="app-shell">
+      {isDemo && (
+        <div className="demo-banner" role="region" aria-label="Demo mode">
+          <p>
+            <strong>You’re viewing a demo with sample data.</strong>{' '}
+            <span className="demo-banner-hint">
+              Try anything: changes stay in this browser tab only.
+            </span>
+          </p>
+          <div className="demo-banner-actions">
+            <button type="button" onClick={resetDemo}>
+              Reset demo
+            </button>
+            <button
+              type="button"
+              className="demo-banner-exit"
+              onClick={exitDemo}
+            >
+              Exit demo
+            </button>
+          </div>
+        </div>
+      )}
       <header className="site-header">
         <a className="brand" href="/" aria-label="Quick Cart home">
           <span className="brand-mark" aria-hidden="true">
@@ -358,7 +392,13 @@ function App() {
           </span>
           <span>Quick Cart</span>
         </a>
-        <span className="header-note">A quick pit stop for your busy day.</span>
+        {isDemo ? (
+          <span className="header-note">A quick pit stop for your busy day.</span>
+        ) : (
+          <a className="header-note demo-link" href={demoUrl()}>
+            Try the demo ✦
+          </a>
+        )}
       </header>
 
       <div className="page-content">
@@ -433,7 +473,12 @@ function App() {
           aria-labelledby="plan-tab"
           hidden={activeTab !== 'plan'}
         >
-          <StoreFinder onStoreSelected={setSelectedStore} />
+          <StoreFinder
+            onStoreSelected={setSelectedStore}
+            initialStore={isDemo ? selectedStore : null}
+            initialNearbyStores={isDemo ? demoStores : []}
+            initialLocationLabel={isDemo ? 'ZIP 94040' : ''}
+          />
 
           <GroceryList
             store={selectedStore}

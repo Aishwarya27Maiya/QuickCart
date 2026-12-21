@@ -2479,3 +2479,60 @@
   }
 
 }
+
+/* Demo mode (see demo.js): the strip at the top, and the "Try the demo" link in the header */
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: 2px solid #29243f;
+  background: #d8ff52;
+  color: #29243f;
+  font-size: 14px;
+  text-align: center;
+}
+
+.demo-banner p {
+  margin: 0;
+}
+
+.demo-banner-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.demo-banner-actions button {
+  padding: 6px 12px;
+  border: 1.5px solid #29243f;
+  border-radius: 999px;
+  background: #fff9ed;
+  color: #29243f;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-banner-actions .demo-banner-exit {
+  background: #29243f;
+  color: #fff9ed;
+}
+
+.header-note.demo-link {
+  background: #d8ff52;
+  font-size: 12px;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 #29243f;
+}
+
+.header-note.demo-link:hover {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .demo-banner-hint {
+    display: none;
+  }
+}

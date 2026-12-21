@@ -191,15 +191,22 @@ function getSearchError(error) {
     : 'Something went wrong while searching. Please try again.'
 }
 
-function StoreFinder({ onStoreSelected }) {
+function StoreFinder({
+  onStoreSelected,
+  initialStore = null,
+  initialNearbyStores = [],
+  initialLocationLabel = '',
+}) {
   const [zipCode, setZipCode] = useState('')
-  const [store, setStore] = useState(null)
-  const [nearbyStores, setNearbyStores] = useState([])
+  // The demo starts with a store already chosen; normally both start empty
+  const [store, setStore] = useState(initialStore)
+  const [nearbyStores, setNearbyStores] = useState(initialNearbyStores)
   const [errorMessage, setErrorMessage] = useState('')
   const [searching, setSearching] = useState(false)
   const [searchStatus, setSearchStatus] = useState('')
   const [searchComplete, setSearchComplete] = useState(false)
-  const [searchLocationLabel, setSearchLocationLabel] = useState('')
+  const [searchLocationLabel, setSearchLocationLabel] =
+    useState(initialLocationLabel)
   const [nearbyStorePickerOpen, setNearbyStorePickerOpen] = useState(true)
 
   async function searchFromCoordinates(latitude, longitude, locationLabel) {

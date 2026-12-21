@@ -173,12 +173,14 @@ function GroceryList({
                       </form>
                     ) : (
                       <span className="grocery-item-name">
-                        {item.name}
-                        {item.selected &&
-                          aisleByName.has(item.name.trim().toLowerCase()) && (
+                        <span>{item.name}</span>
+                        {/* Aisle on its own line, for every item */}
+                        {aisleByName.has(item.name.trim().toLowerCase()) ? (
                           <span className="grocery-aisle-tag">
                             Aisle {aisleByName.get(item.name.trim().toLowerCase())}
                           </span>
+                        ) : (
+                          <span className="grocery-aisle-missing">No aisle yet</span>
                         )}
                       </span>
                     )}

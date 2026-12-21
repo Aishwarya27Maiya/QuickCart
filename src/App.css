@@ -2661,9 +2661,16 @@ body {
   margin-top: 10px;
 }
 
-/* "Aisle A12" tag next to items that have a saved aisle */
+/* Item name with its aisle on the line below */
+.grocery-item-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* "Aisle A12" tag under items that have a saved aisle */
 .grocery-aisle-tag {
-  margin-left: 8px;
   padding: 2px 8px;
   display: inline-block;
   border: 1px solid #29243f;
@@ -2674,6 +2681,12 @@ body {
   font-weight: 750;
   white-space: nowrap;
   vertical-align: 1px;
+}
+
+/* Shown under items with no saved aisle for this store */
+.grocery-aisle-missing {
+  color: #6d6880;
+  font-size: 13px;
 }
 
 /* Bigger checkbox, with a little pop when an item is ticked */

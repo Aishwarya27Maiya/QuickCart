@@ -68,6 +68,8 @@ Ticked items get a yellow search button next to the edit and delete buttons.
    grocery list. The status line at the bottom of the list says what
    happened. If you pick a different store in Quick Cart, it asks once more.
    You only sign in if Walmart itself asks you to.
+   If an item already has a saved Walmart product link from an earlier
+   search, the helper opens that product page directly, which is faster.
 
 Whether Walmart opens in a new tab, in the same tab or in the Walmart app
 depends on your browser and device. If Android opens the Walmart app instead,
@@ -108,7 +110,7 @@ database.
 ## Optional Walmart aisle helper (userscript)
 
 The helper is a userscript, `public/aisle-finder-helper.user.js` (version
-4.6.0). It runs only on Walmart and on the Quick Cart pages it lists: the live
+4.7.0). It runs only on Walmart and on the Quick Cart pages it lists: the live
 site, `localhost` and `127.0.0.1`. It does not read or send passwords,
 cookies or account details. It is best effort: if Walmart changes its pages,
 it may stop finding aisles.

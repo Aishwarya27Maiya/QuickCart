@@ -10,13 +10,18 @@ import { useEffect, useRef, useState } from 'react'
 const USERSCRIPT_CHANNEL = 'cartpath-browser-v3'
 const AISLE_PATTERN = /^[A-Z]{1,3}-?\d{1,3}[A-Z]?$/
 
-function walmartHandoffUrl(searchTerm, requestId) {
+// Saved product pages from earlier searches look like https://www.walmart.com/ip/...
+const PRODUCT_URL_PATTERN = /^https:\/\/www\.walmart\.com\/ip\/[\w\-/]+$/
+
+function walmartHandoffUrl(searchTerm, requestId, productUrl) {
   const handoffUrl = new URL(
     `${import.meta.env.BASE_URL}open-walmart.html`,
     window.location.href,
   )
   handoffUrl.searchParams.set('q', searchTerm)
   if (requestId) handoffUrl.searchParams.set('requestId', requestId)
+  // Go straight to the product page when we already know it (skips Walmart's search)
+  if (productUrl) handoffUrl.searchParams.set('p', new URL(productUrl).pathname)
   return handoffUrl.toString()
 }
 
@@ -308,13 +313,16 @@ export default function useAisleHelper({
     store?.name,
   ])
 
-  function searchItem(item) {
+  function searchItem(item, savedProductUrl = '') {
     if (!store || !item) return
+    const productUrl = PRODUCT_URL_PATTERN.test(savedProductUrl)
+      ? savedProductUrl
+      : ''
     try {
       const searchTerm = `"${item.name.replaceAll('"', '')}"`
       if (!helperReady) {
         const walmartTab = window.open(
-          walmartHandoffUrl(searchTerm),
+          walmartHandoffUrl(searchTerm, '', productUrl),
           '_blank',
         )
         if (walmartTab) walmartTab.opener = null
@@ -325,8 +333,8 @@ export default function useAisleHelper({
       }
 
       const requestId = createRequestId()
-      const searchItems = [{ id: item.id, name: item.name }]
-      const walmartUrl = walmartHandoffUrl(searchTerm, requestId)
+      const searchItems = [{ id: item.id, name: item.name, productUrl }]
+      const walmartUrl = walmartHandoffUrl(searchTerm, requestId, productUrl)
       window.open(walmartUrl, '_blank')
 
       onSearchStarted({

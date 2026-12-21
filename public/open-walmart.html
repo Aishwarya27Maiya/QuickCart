@@ -51,10 +51,16 @@
       const requestId = parameters.get('requestId')
       const validRequestId = /^[a-f0-9-]{36}$/.test(requestId || '')
       const isAndroid = /Android/i.test(navigator.userAgent)
-      const walmartUrl = new URL('https://www.walmart.com/search')
+      // A saved product page (from an earlier aisle search) skips Walmart's search page
+      const productPath = parameters.get('p') || ''
+      const hasProduct = /^\/ip\/[\w\-/]+$/.test(productPath)
+      const walmartUrl = new URL(
+        hasProduct ? productPath : '/search',
+        'https://www.walmart.com',
+      )
 
       if (searchTerm && searchTerm.length <= 120) {
-        walmartUrl.searchParams.set('q', searchTerm)
+        if (!hasProduct) walmartUrl.searchParams.set('q', searchTerm)
         if (validRequestId) walmartUrl.hash = `cartpath=${requestId}`
         document.getElementById('walmart-link').href = walmartUrl.href
         document.getElementById('fallback').hidden = false
@@ -65,7 +71,7 @@
             'Quick Cart is opening the Walmart website. Your browser may open another tab or replace the current view.'
           document.getElementById('android-help').hidden = false
         }
-        window.setTimeout(() => location.replace(walmartUrl.href), 800)
+        window.setTimeout(() => location.replace(walmartUrl.href), 150)
       } else {
         document.getElementById('heading').textContent =
           'Could not open the Walmart search'

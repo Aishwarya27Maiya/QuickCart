@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aisle Finder - Walmart aisle helper
 // @namespace    aislefinder.local
-// @version      4.6.0
+// @version      4.7.0
 // @description  Saves Walmart aisle notes to your local Quick Cart.
 // @downloadURL  https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
 // @updateURL    https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
@@ -330,6 +330,7 @@ return (function () {
   function openStoreLocation() {
     const button = [...document.querySelectorAll('main button')].find((node) => visible(node) && /^(find in store|view aisle|in-store location)$/i.test(node.innerText.trim()));
     button?.click();
+    return Boolean(button);
   }
 
 
@@ -421,7 +422,8 @@ return (function () {
     }
     const item = job.items[job.index];
     description.textContent = 'Searching ' + (job.index + 1) + ' of ' + job.items.length + ': ' + item.name;
-    if (Date.now() - startedAt < 4000) return;
+    // Wait just long enough for Walmart to draw the page (was a fixed 4 seconds)
+    if (Date.now() - startedAt < 700) return;
     if (job.stage === 'search') {
       const link = productLink(item.name);
       if (link) {
@@ -433,7 +435,7 @@ return (function () {
     } else if (job.stage === 'product') {
       const found = productAisle();
       if (found) { await finishItem({ ...found, reason: 'found' }); return; }
-      if (!openedLocation) { openStoreLocation(); openedLocation = true; }
+      if (!openedLocation) openedLocation = openStoreLocation();
       if (Date.now() - startedAt > 20000) await finishItem({ reason: 'not_displayed', product_name: (document.querySelector('h1')?.innerText || '').slice(0, 240), product_url: location.pathname.startsWith('/ip/') ? location.origin + location.pathname : '' });
     }
     } catch (error) {
@@ -444,7 +446,7 @@ return (function () {
     } finally {
       checking = false;
     }
-  }, 1000);
+  }, 300);
   })().catch((error) => {
     console.error("Quick Cart aisle helper startup error:", error);
     if (manualStatus) {
@@ -477,7 +479,7 @@ return (function () {
       console.error("Quick Cart aisle helper storage error:", error);
       clearInterval(pollTimer);
     }
-  }, 1000);
+  }, 400);
   window.addEventListener('message', async (event) => {
     if (event.origin !== location.origin || event.data?.channel !== CHANNEL) return;
     if (!document.documentElement.hasAttribute('data-cartpath-app')) return;
@@ -503,10 +505,14 @@ return (function () {
     const input = message.job;
     if (!input || !/^[a-f0-9-]{36}$/.test(input.requestId) || !Array.isArray(input.items) || !input.items.length || input.items.length > 30) return;
     if (!input.store?.id || input.items.some((item) => !Number.isInteger(item.id) || typeof item.name !== 'string' || item.name.length > 120)) return;
+    // Only trust saved product links that are real Walmart product pages
+    input.items = input.items.map((item) => ({ id: item.id, name: item.name, productUrl: typeof item.productUrl === 'string' && /^https:\/\/www\.walmart\.com\/ip\/[\w\-/]+$/.test(item.productUrl) ? item.productUrl : '' }));
     pendingId = input.requestId;
     // Skip the confirm step when this store was confirmed before
     const knownStore = (await getValue(STORE_KEY, null)) === input.store.id;
-    const job = { ...input, index: 0, results: [], stage: knownStore ? 'search' : 'confirm', expiresAt: Date.now() + 30 * 60 * 1000 };
+    // Known store + saved product link: skip the search page and read the product page directly
+    const firstStage = !knownStore ? 'confirm' : input.items[0].productUrl ? 'product' : 'search';
+    const job = { ...input, index: 0, results: [], stage: firstStage, expiresAt: Date.now() + 30 * 60 * 1000 };
     await deleteValue(REPORT_KEY);
     await setValue(JOB_KEY, job);
     await setValue(REPORT_KEY, { requestId: pendingId, status: 'progress', message: knownStore ? 'Searching Walmart for the aisle. Keep the Walmart tab open until it finishes.' : 'In the Walmart tab, check the store and press start. You only do this once per store.' });

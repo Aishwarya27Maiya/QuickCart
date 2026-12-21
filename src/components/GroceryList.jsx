@@ -31,6 +31,14 @@ function GroceryList({
     onSearchStarted,
   })
 
+  // Walmart product pages saved by earlier searches (any store), by item name.
+  // The helper can open these directly instead of searching again.
+  const productUrlByName = new Map(
+    aisleDetails
+      .filter((detail) => detail.productUrl?.startsWith('https://www.walmart.com/ip/'))
+      .map((detail) => [detail.itemName.trim().toLowerCase(), detail.productUrl]),
+  )
+
   // Saved aisles for this store, looked up by item name (matched by item name)
   const aisleByName = new Map(
     aisleDetails
@@ -196,7 +204,12 @@ function GroceryList({
                         <button
                           className="icon-button search-item"
                           type="button"
-                          onClick={() => searchItem(item)}
+                          onClick={() =>
+                            searchItem(
+                              item,
+                              productUrlByName.get(item.name.trim().toLowerCase()),
+                            )
+                          }
                           aria-label={`Find the aisle for ${item.name} on Walmart`}
                           title="Find aisle"
                         >

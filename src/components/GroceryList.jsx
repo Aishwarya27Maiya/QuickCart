@@ -3,6 +3,7 @@ import { useState } from 'react'
 function GroceryList({
   store,
   items,
+  aisleDetails = [],
   onAddItem,
   onToggleItem,
   onDeleteItem,
@@ -12,6 +13,13 @@ function GroceryList({
   const [editingItemId, setEditingItemId] = useState(null)
   const [editingName, setEditingName] = useState('')
   const selectedCount = items.filter((item) => item.selected).length
+
+  // Saved aisles for this store, looked up by item name (same match as AisleSearch)
+  const aisleByName = new Map(
+    aisleDetails
+      .filter((detail) => detail.storeId === store?.id && detail.aisle.trim())
+      .map((detail) => [detail.itemName.trim().toLowerCase(), detail.aisle]),
+  )
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -152,36 +160,52 @@ function GroceryList({
                         </button>
                       </form>
                     ) : (
-                      <span className="grocery-item-name">{item.name}</span>
+                      <span className="grocery-item-name">
+                        {item.name}
+                        {aisleByName.has(item.name.trim().toLowerCase()) && (
+                          <span className="grocery-aisle-tag">
+                            Aisle {aisleByName.get(item.name.trim().toLowerCase())}
+                          </span>
+                        )}
+                      </span>
                     )}
                   </div>
                   {editingItemId !== item.id && (
                     <div className="grocery-item-actions grocery-item-buttons">
-                        <button
-                          className="edit-item"
-                          type="button"
-                          onClick={() => handleEditStart(item)}
-                          aria-label={`Edit ${item.name}`}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          className="delete-item"
-                          type="button"
-                          onClick={() => onDeleteItem(item.id)}
-                          aria-label={`Delete ${item.name}`}
-                        >
-                          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <path
-                              d="M4.5 6h11m-9.5 0 .6 9.2c.05.8.7 1.4 1.5 1.4h3.8c.8 0 1.45-.6 1.5-1.4L14 6m-6.5 0V4.7c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V6m-4 2.5v5m2.9-5v5"
-                              stroke="currentColor"
-                              strokeWidth="1.35"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          <span>Delete</span>
-                        </button>
+                      <button
+                        className="icon-button edit-item"
+                        type="button"
+                        onClick={() => handleEditStart(item)}
+                        aria-label={`Edit ${item.name}`}
+                        title="Edit"
+                      >
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                          <path
+                            d="M12.6 4.4 15.6 7.4M4.5 15.5l.6-3.2 8.6-8.6a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2l-8.6 8.6-3.6.2Z"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                      <button
+                        className="icon-button delete-item"
+                        type="button"
+                        onClick={() => onDeleteItem(item.id)}
+                        aria-label={`Delete ${item.name}`}
+                        title="Delete"
+                      >
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                          <path
+                            d="M4.5 6h11m-9.5 0 .6 9.2c.05.8.7 1.4 1.5 1.4h3.8c.8 0 1.45-.6 1.5-1.4L14 6m-6.5 0V4.7c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V6m-4 2.5v5m2.9-5v5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
                     </div>
                   )}
                 </li>

@@ -468,7 +468,7 @@ function App() {
 
         <div
           id="plan-panel"
-          className="app-tab-panel"
+          className="app-tab-panel plan-layout"
           role="tabpanel"
           aria-labelledby="plan-tab"
           hidden={activeTab !== 'plan'}
@@ -483,6 +483,7 @@ function App() {
           <GroceryList
             store={selectedStore}
             items={items}
+            aisleDetails={aisleDetails}
             onAddItem={handleAddItem}
             onToggleItem={handleToggleItem}
             onDeleteItem={handleDeleteItem}

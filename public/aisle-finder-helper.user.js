@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aisle Finder - Walmart aisle helper
 // @namespace    aislefinder.local
-// @version      4.8.0
+// @version      4.8.1
 // @description  Saves Walmart aisle notes to your local Quick Cart.
 // @downloadURL  https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
 // @updateURL    https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
@@ -402,7 +402,7 @@ return (function () {
       description.textContent = 'Finished — return to Quick Cart to see the results.'; action.hidden = true; returnButton.hidden = false;
     } else await navigateSearch();
   };
-  let startedAt = Date.now(), openedLocation = false, paused = false;
+  let startedAt = Date.now(), lastLocationClick = 0, paused = false;
   action.onclick = async () => {
     if (job.stage === 'confirm') { await setValue(STORE_KEY, job.store.id); await navigateSearch(); return; }
     paused = false; startedAt = Date.now(); action.hidden = true;
@@ -447,7 +447,12 @@ return (function () {
     } else if (job.stage === 'product') {
       const found = productAisle();
       if (found) { await finishItem({ ...found, reason: 'found' }); return; }
-      if (!openedLocation) openedLocation = openStoreLocation();
+      // Walmart shows the "find in store" button before it works, so a click
+      // right after the page appears can do nothing. Keep clicking every 2 s
+      // (from 1.5 s in) until the aisle shows, unless its panel is already open.
+      const now = Date.now();
+      const panelOpen = [...document.querySelectorAll('[role="dialog"]')].some(visible);
+      if (!panelOpen && now - startedAt > 1500 && now - lastLocationClick > 2000 && openStoreLocation()) lastLocationClick = now;
       if (Date.now() - startedAt > 20000) await finishItem({ reason: 'not_displayed', product_name: (document.querySelector('h1')?.innerText || '').slice(0, 240), product_url: location.pathname.startsWith('/ip/') ? location.origin + location.pathname : '' });
     }
     } catch (error) {

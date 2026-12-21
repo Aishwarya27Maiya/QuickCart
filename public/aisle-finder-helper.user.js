@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aisle Finder - Walmart aisle helper
 // @namespace    aislefinder.local
-// @version      4.8.1
+// @version      4.8.2
 // @description  Saves Walmart aisle notes to your local Quick Cart.
 // @downloadURL  https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
 // @updateURL    https://aishwarya27maiya.github.io/QuickCart/aisle-finder-helper.user.js
@@ -402,7 +402,7 @@ return (function () {
       description.textContent = 'Finished — return to Quick Cart to see the results.'; action.hidden = true; returnButton.hidden = false;
     } else await navigateSearch();
   };
-  let startedAt = Date.now(), lastLocationClick = 0, paused = false;
+  let startedAt = Date.now(), openedLocation = false, paused = false;
   action.onclick = async () => {
     if (job.stage === 'confirm') { await setValue(STORE_KEY, job.store.id); await navigateSearch(); return; }
     paused = false; startedAt = Date.now(); action.hidden = true;
@@ -434,8 +434,10 @@ return (function () {
     }
     const item = job.items[job.index];
     description.textContent = 'Searching ' + (job.index + 1) + ' of ' + job.items.length + ': ' + item.name;
-    // Wait just long enough for Walmart to draw the page (was a fixed 4 seconds)
-    if (Date.now() - startedAt < 700) return;
+    // Search results: give Walmart 4 seconds to sort them for your store, or we
+    // can pick an online-only product with no aisle. Product pages are read
+    // as soon as the aisle shows.
+    if (Date.now() - startedAt < (job.stage === 'search' ? 4000 : 700)) return;
     if (job.stage === 'search') {
       const link = productLink(item.name);
       if (link) {
@@ -447,12 +449,9 @@ return (function () {
     } else if (job.stage === 'product') {
       const found = productAisle();
       if (found) { await finishItem({ ...found, reason: 'found' }); return; }
-      // Walmart shows the "find in store" button before it works, so a click
-      // right after the page appears can do nothing. Keep clicking every 2 s
-      // (from 1.5 s in) until the aisle shows, unless its panel is already open.
-      const now = Date.now();
-      const panelOpen = [...document.querySelectorAll('[role="dialog"]')].some(visible);
-      if (!panelOpen && now - startedAt > 1500 && now - lastLocationClick > 2000 && openStoreLocation()) lastLocationClick = now;
+      // No aisle on the page yet: after 4 seconds (when Walmart's buttons work),
+      // press "find in store" once. Pressing it again could close its panel.
+      if (!openedLocation && Date.now() - startedAt > 4000) openedLocation = openStoreLocation();
       if (Date.now() - startedAt > 20000) await finishItem({ reason: 'not_displayed', product_name: (document.querySelector('h1')?.innerText || '').slice(0, 240), product_url: location.pathname.startsWith('/ip/') ? location.origin + location.pathname : '' });
     }
     } catch (error) {

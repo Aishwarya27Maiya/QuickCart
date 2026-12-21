@@ -339,7 +339,7 @@ export default function useAisleHelper({
       activeItems.current = searchItems
       activeStoreId.current = store.id
       setHelperMessage(
-        'Opening Walmart search. Your browser may use another tab or replace the current view. Sign in, confirm the selected store, and start the search.',
+        'Opened Walmart. The first time for this store, confirm it in the Walmart tab; after that the search runs on its own and the aisle comes back here.',
       )
       window.postMessage(
         {

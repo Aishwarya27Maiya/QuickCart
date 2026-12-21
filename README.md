@@ -110,7 +110,7 @@ database.
 ## Optional Walmart aisle helper (userscript)
 
 The helper is a userscript, `public/aisle-finder-helper.user.js` (version
-4.8.0). It runs only on Walmart and on the Quick Cart pages it lists: the live
+4.8.1). It runs only on Walmart and on the Quick Cart pages it lists: the live
 site, `localhost` and `127.0.0.1`. It does not read or send passwords,
 cookies or account details. It is best effort: if Walmart changes its pages,
 it may stop finding aisles.
